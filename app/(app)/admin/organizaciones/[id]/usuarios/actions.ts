@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { requireStaff } from '@/lib/auth';
 import { friendlyAuthError } from '@/lib/auth-errors';
 import { es } from '@/lib/i18n/es';
+import { asciiSafe } from '@/lib/text';
 import type { Role } from '@/lib/types/database';
 
 type InviteResult = { ok: true } | { ok: false; error: string };
@@ -47,8 +48,8 @@ export async function inviteUserToOrg(
   const { data, error } = await admin.auth.admin.inviteUserByEmail(cleanEmail, {
     redirectTo,
     data: {
-      invite_subject: `Te invitaron al portal de ${org?.name ?? 'Selladores Cobian'}`,
-      organization_name: org?.name ?? null,
+      invite_subject: asciiSafe(`Te invitaron al portal de ${org?.name ?? 'Selladores Cobian'}`),
+      organization_name: org?.name ? asciiSafe(org.name) : null,
     },
   });
   if (error || !data?.user) {

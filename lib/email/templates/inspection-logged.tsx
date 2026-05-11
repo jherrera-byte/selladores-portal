@@ -21,7 +21,7 @@ export type InspectionLoggedEmailProps = {
 };
 
 export function InspectionLoggedEmail(props: InspectionLoggedEmailProps) {
-  const preview = `Nueva inspección en ${props.propertyName} — ${props.roofZoneName}`;
+  const preview = `Nueva inspección en ${props.propertyName} - ${props.roofZoneName}`;
   return (
     <EmailShell preview={preview}>
       <EmailMuted>{es.inspections.title}</EmailMuted>

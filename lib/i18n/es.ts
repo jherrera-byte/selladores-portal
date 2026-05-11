@@ -397,7 +397,7 @@ export const es = {
       },
     },
     tickets: {
-      title: 'Tickets — todos los clientes',
+      title: 'Tickets - todos los clientes',
       subtitle: 'Solicitudes de mantenimiento de todos los clientes.',
       empty: 'No hay tickets que coincidan con los filtros.',
       columns: {

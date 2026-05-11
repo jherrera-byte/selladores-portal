@@ -8,6 +8,7 @@ import { TicketCommentAddedEmail } from './templates/ticket-comment-added';
 import { InspectionLoggedEmail } from './templates/inspection-logged';
 import { formatDate } from '@/lib/format';
 import { es } from '@/lib/i18n/es';
+import { asciiSafe } from '@/lib/text';
 import type { Role, TicketPriority, TicketStatus } from '@/lib/types/database';
 
 function appUrl(): string {
@@ -95,10 +96,10 @@ export async function notifyTicketCreated(ticketId: string): Promise<void> {
   const recipients = await getEmailsForProfileIds(staffIds);
   if (recipients.length === 0) return;
 
-  const orgName = (orgRes.data as { name: string } | null)?.name ?? '—';
-  const propertyName = (propRes.data as { name: string } | null)?.name ?? '—';
+  const orgName = (orgRes.data as { name: string } | null)?.name ?? '-';
+  const propertyName = (propRes.data as { name: string } | null)?.name ?? '-';
   const roofZoneName = (zoneRes.data as { name: string } | null)?.name ?? null;
-  const createdByName = (creatorRes.data as { full_name: string } | null)?.full_name ?? '—';
+  const createdByName = (creatorRes.data as { full_name: string } | null)?.full_name ?? '-';
 
   const template = TicketCreatedEmail({
     ticketTitle: t.title,
@@ -115,7 +116,7 @@ export async function notifyTicketCreated(ticketId: string): Promise<void> {
     render(template, { plainText: true }),
   ]);
 
-  const subject = `Nuevo ticket: ${t.title} — ${orgName}`;
+  const subject = asciiSafe(`Nuevo ticket: ${t.title} - ${orgName}`);
   await sendToMany(recipients, subject, html, text);
 }
 
@@ -155,7 +156,7 @@ export async function notifyTicketStatusChanged(
     render(template, { plainText: true }),
   ]);
 
-  const subject = `Tu ticket cambió de estado: ${t.title}`;
+  const subject = asciiSafe(`Tu ticket cambió de estado: ${t.title}`);
   await sendToMany([creatorEmail], subject, html, text);
 }
 
@@ -221,7 +222,7 @@ export async function notifyTicketCommentAdded(
     render(template, { plainText: true }),
   ]);
 
-  const subject = `Nuevo comentario en: ${t.title}`;
+  const subject = asciiSafe(`Nuevo comentario en: ${t.title}`);
   await sendToMany(recipients, subject, html, text);
 }
 
@@ -274,6 +275,6 @@ export async function notifyInspectionLogged(inspectionId: string): Promise<void
     render(template, { plainText: true }),
   ]);
 
-  const subject = `Nueva inspección en ${p.name}`;
+  const subject = asciiSafe(`Nueva inspección en ${p.name}`);
   await sendToMany(recipients, subject, html, text);
 }
