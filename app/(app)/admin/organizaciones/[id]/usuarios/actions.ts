@@ -41,9 +41,15 @@ export async function inviteUserToOrg(
     .eq('id', orgId)
     .maybeSingle();
 
-  const redirectTo = process.env.NEXT_PUBLIC_SITE_URL
-    ? `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?next=/completar-invitacion`
-    : undefined;
+  // The invite email links to Supabase's verify endpoint, which then
+  // redirects here with either ?code=... (PKCE) or #access_token=... (implicit).
+  // The /completar-invitacion page bootstraps the session from whichever
+  // format arrives, so we point straight at it instead of a callback hop.
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? process.env.NEXT_PUBLIC_SITE_URL)?.replace(
+    /\/$/,
+    '',
+  );
+  const redirectTo = appUrl ? `${appUrl}/completar-invitacion` : undefined;
 
   const inviteOptions = {
     redirectTo,

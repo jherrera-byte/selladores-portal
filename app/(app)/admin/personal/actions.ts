@@ -27,9 +27,12 @@ export async function inviteStaff(email: string, fullName: string): Promise<Resu
 
   const admin = createAdminClient();
 
-  const redirectTo = process.env.NEXT_PUBLIC_SITE_URL
-    ? `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?next=/completar-invitacion`
-    : undefined;
+  // Mirror the env-var resolution used by the org-user invite action.
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? process.env.NEXT_PUBLIC_SITE_URL)?.replace(
+    /\/$/,
+    '',
+  );
+  const redirectTo = appUrl ? `${appUrl}/completar-invitacion` : undefined;
 
   const inviteOptions = {
     redirectTo,
