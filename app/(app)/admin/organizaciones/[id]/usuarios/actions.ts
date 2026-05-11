@@ -5,7 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { requireStaff } from '@/lib/auth';
 import { friendlyAuthError } from '@/lib/auth-errors';
 import { es } from '@/lib/i18n/es';
-import { asciiSafe } from '@/lib/text';
+import { asciiSafe, deepAsciiSafe } from '@/lib/text';
 import type { Role } from '@/lib/types/database';
 
 type InviteResult = { ok: true } | { ok: false; error: string };
@@ -45,13 +45,38 @@ export async function inviteUserToOrg(
     ? `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?next=/completar-invitacion`
     : undefined;
 
-  const { data, error } = await admin.auth.admin.inviteUserByEmail(cleanEmail, {
+  const inviteOptions = {
     redirectTo,
     data: {
-      invite_subject: asciiSafe(`Te invitaron al portal de ${org?.name ?? 'Selladores Cobian'}`),
-      organization_name: org?.name ? asciiSafe(org.name) : null,
+      invite_subject: `Te invitaron al portal de ${org?.name ?? 'Selladores Cobian'}`,
+      organization_name: org?.name ?? null,
     },
-  });
+  };
+  const safeEmail = asciiSafe(cleanEmail);
+  const safeOptions = deepAsciiSafe(inviteOptions);
+
+  // TEMP DEBUG (remove once invite flow is stable): dump full payload so we
+  // can locate any remaining non-ASCII char that breaks the ByteString check.
+  const _debugPayload = { email: safeEmail, options: safeOptions };
+  const _debugString = JSON.stringify(_debugPayload);
+  console.log('[invite-debug] orgId:', orgId, 'length:', _debugString.length);
+  console.log('[invite-debug] payload:', _debugString);
+  for (let i = 0; i < _debugString.length; i++) {
+    const code = _debugString.charCodeAt(i);
+    if (code > 127) {
+      console.log(
+        `[invite-debug] non-ASCII @${i}: "${_debugString[i]}" (U+${code
+          .toString(16)
+          .padStart(4, '0')
+          .toUpperCase()})`,
+      );
+    }
+  }
+
+  const { data, error } = await admin.auth.admin.inviteUserByEmail(
+    safeEmail,
+    safeOptions,
+  );
   if (error || !data?.user) {
     const msg = error?.message ?? 'No se pudo enviar la invitación.';
     return { ok: false, error: friendlyAuthError(msg) };

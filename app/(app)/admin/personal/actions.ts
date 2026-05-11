@@ -5,7 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { requireStaff } from '@/lib/auth';
 import { friendlyAuthError } from '@/lib/auth-errors';
 import { es } from '@/lib/i18n/es';
-import { asciiSafe } from '@/lib/text';
+import { asciiSafe, deepAsciiSafe } from '@/lib/text';
 
 type Result = { ok: true } | { ok: false; error: string };
 
@@ -31,12 +31,38 @@ export async function inviteStaff(email: string, fullName: string): Promise<Resu
     ? `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?next=/completar-invitacion`
     : undefined;
 
-  const { data, error } = await admin.auth.admin.inviteUserByEmail(cleanEmail, {
+  const inviteOptions = {
     redirectTo,
     data: {
-      invite_subject: asciiSafe('Te invitaron al portal interno de Selladores Cobian'),
+      invite_subject: 'Te invitaron al portal interno de Selladores Cobian',
     },
-  });
+  };
+  const safeEmail = asciiSafe(cleanEmail);
+  const safeOptions = deepAsciiSafe(inviteOptions);
+
+  // TEMP DEBUG (remove once invite flow is stable): same instrumentation as
+  // the org-user invite action to catch any non-ASCII char that breaks the
+  // ByteString check inside Supabase auth-js.
+  const _debugPayload = { email: safeEmail, options: safeOptions };
+  const _debugString = JSON.stringify(_debugPayload);
+  console.log('[invite-staff-debug] length:', _debugString.length);
+  console.log('[invite-staff-debug] payload:', _debugString);
+  for (let i = 0; i < _debugString.length; i++) {
+    const code = _debugString.charCodeAt(i);
+    if (code > 127) {
+      console.log(
+        `[invite-staff-debug] non-ASCII @${i}: "${_debugString[i]}" (U+${code
+          .toString(16)
+          .padStart(4, '0')
+          .toUpperCase()})`,
+      );
+    }
+  }
+
+  const { data, error } = await admin.auth.admin.inviteUserByEmail(
+    safeEmail,
+    safeOptions,
+  );
   if (error || !data?.user) {
     const msg = error?.message ?? 'No se pudo enviar la invitación.';
     return { ok: false, error: friendlyAuthError(msg) };
