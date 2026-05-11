@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Brand — Cobian deep forest green (extracted from the logo wordmark).
+       To re-tune the brand, edit --brand-* and --primary-* only. */
+    --brand: 150 46% 22%;          /* #1F5C3F */
+    --brand-foreground: 0 0% 100%;
+    --brand-soft: 150 38% 94%;     /* faint green tint for hovers / chips */
+    --brand-dark: 150 50% 14%;     /* used for split-panel gradients */
+
+    --background: 0 0% 100%;
+    --foreground: 222 25% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 25% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 25% 11%;
+
+    --primary: 150 46% 22%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 20% 96%;
+    --secondary-foreground: 222 25% 11%;
+
+    --muted: 210 20% 96%;
+    --muted-foreground: 215 14% 42%;
+
+    --accent: 150 38% 94%;
+    --accent-foreground: 150 50% 14%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Semantic — keep paired with icon/label, never color-only. */
+    --success: 152 60% 36%;
+    --warning: 38 92% 50%;
+    --danger:  0  72% 51%;
+    --info:    214 88% 50%;
+
+    --border: 214 24% 90%;
+    --input: 214 24% 90%;
+    --ring: 150 46% 22%;
+
+    --radius: 0.6rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: 'rlig' 1, 'calt' 1, 'ss01' 1, 'cv11' 1;
+  }
+  /* Visible focus rings for keyboard nav — never remove. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+@layer utilities {
+  /* Logo-on-dark: inverts the green wordmark + gray mark to white. */
+  .logo-invert {
+    filter: brightness(0) invert(1);
+  }
+
+  /* Subtle card hover lift used across dashboards / property grid. */
+  .card-lift {
+    @apply transition-all duration-200;
+  }
+  .card-lift:hover {
+    @apply -translate-y-0.5 shadow-md;
+  }
+
+  /* Slow pulse for "warranty about to expire" badge. */
+  @keyframes brand-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.65; }
+  }
+  .animate-brand-pulse {
+    animation: brand-pulse 2.4s ease-in-out infinite;
+  }
+}
